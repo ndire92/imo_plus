@@ -1,0 +1,363 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block title %} ImmoPlus{% endblock %}
+{% block content %}
+
+<!-- SCRIPT : défilement automatique du slider -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const slides = document.querySelectorAll(".slide");
+    let current = 0;
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("opacity-0", i !== index);
+        });
+    }
+
+    setInterval(() => {
+        current = (current + 1) % slides.length;
+        showSlide(current);
+    }, 5000); // toutes les 5 secondes
+});
+</script>
+
+<body class="bg-gray-50 text-gray-800">
+
+<!-- HEADER -->
+<!-- === HEADER NAVBAR === -->
+<!-- SLIDER PRINCIPAL -->
+<section class="relative overflow-hidden h-[550px]">
+    {% for slide in sliders %}
+    <div class="slide absolute inset-0 transition-opacity duration-1000 {% if not forloop.first %}opacity-0{% endif %}">
+        <img src="{{ slide.image.url }}" alt="{{ slide.title }}" class="w-full h-full object-cover brightness-75">
+        <div class="absolute inset-0 flex flex-col justify-center items-center text-center text-white">
+            <h2 class="text-5xl font-bold mb-3 drop-shadow-lg">{{ slide.title }}</h2>
+            <p class="text-lg mb-6">{{ slide.subtitle }}</p>
+
+            <!-- TRI : Vente / Location -->
+            <div class="flex justify-center gap-4 mt-8">
+                <a href="?offer=sale"
+                   class="px-5 py-2 rounded-lg font-semibold {% if offer == 'sale' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+                   🏠 Biens à vendre
+                </a>
+
+                <a href="?offer=rent"
+                   class="px-5 py-2 rounded-lg font-semibold {% if offer == 'rent' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+                   🏢 Biens à louer
+                </a>
+
+                <a href="?"
+                   class="px-5 py-2 rounded-lg font-semibold {% if not offer %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+                   🔄 Tous les biens
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="flex justify-center items-center h-[500px] bg-gray-200 text-gray-600 text-xl">
+        Aucune image disponible
+    </div>
+    {% endfor %}
+</section>
+
+
+
+
+<!-- BARRE DE RECHERCHE -->
+<section class="relative z-10 -mt-10 max-w-6xl mx-auto bg-white shadow-lg rounded-lg p-6">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-6 gap-4">
+        <!-- Ville -->
+        <input type="text" name="city" placeholder="Ville" value="{{ city|default:'' }}"
+
+               class="border p-3 rounded-lg w-full">
+
+        <!-- Type -->
+        <select name="type" class="border p-3 rounded-lg w-full">
+            <option value="">Type</option>
+            <option value="house" {% if type_ == 'house' %}selected{% endif %}>Maison</option>
+            <option value="apartment" {% if type_ == 'apartment' %}selected{% endif %}>Appartement</option>
+            <option value="land" {% if type_ == 'land' %}selected{% endif %}>Terrain</option>
+        </select>
+
+        <!-- Type d’offre -->
+        <select name="offer" class="border p-3 rounded-lg w-full">
+            <option value="">Offre</option>
+            <option value="sale" {% if offer == 'sale' %}selected{% endif %}>À vendre</option>
+            <option value="rent" {% if offer == 'rent' %}selected{% endif %}>À louer</option>
+        </select>
+
+        <!-- Prix min -->
+        <input type="number" name="min_price" placeholder="Prix min" value="{{ min_price }}"
+               class="border p-3 rounded-lg w-full">
+
+        <!-- Prix max -->
+        <input type="number" name="max_price" placeholder="Prix max" value="{{ max_price }}"
+               class="border p-3 rounded-lg w-full">
+
+        <!-- Bouton -->
+        <button class="bg-blue-600 text-white rounded-lg px-4 py-2 hover:bg-blue-700">
+            Rechercher
+        </button>
+    </form>
+</section>
+
+
+<!-- BIENS -->
+<section id="biens" class="max-w-7xl mx-auto px-6 mt-16">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-10">🏡 Biens récents</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for property in properties %}
+        <div class="bg-white rounded-xl shadow hover:shadow-lg overflow-hidden transition">
+
+            <!-- CARROUSEL D'IMAGES -->
+            {% if property.images.all %}
+
+            <div class="relative w-full h-56 overflow-hidden group">
+                {% for img in property.images.all %}
+                    <img src="{{ img.image.url }}" alt="{{ property.title }}"
+                         class="property-slide w-full h-56 object-cover absolute inset-0 transition-opacity duration-700 {% if not forloop.first %}opacity-0{% endif %}">
+                {% endfor %}
+
+                <!-- Boutons navigation -->
+                <button onclick="prevImage(this)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/70 rounded-full px-2 py-1 text-gray-800 hover:bg-white">&#10094;</button>
+                <button onclick="nextImage(this)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/70 rounded-full px-2 py-1 text-gray-800 hover:bg-white">&#10095;</button>
+            </div>
+            {% else %}
+            <div class="w-full h-56 bg-gray-200 flex items-center justify-center text-gray-500">
+                Pas d’image
+            </div>
+            {% endif %}
+
+            <div class="p-5">
+                <h3 class="text-lg font-semibold text-blue-700">{{ property.title }}</h3>
+                <p class="text-gray-500">{{ property.city }}</p>
+                <p class="font-bold text-gray-800 mt-2">{{ property.price|floatformat:0 }} FCFA</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    🛏 {{ property.bedrooms }} | 🛁 {{ property.bathrooms }} | 📏 {{ property.area }} m²
+                </p>
+                <p class="text-sm text-gray-600 mt-1">
+    {% if property.offer_type == 'sale' %}
+        🏷️ <span class="text-green-600 font-semibold text-sm bg-green-100 px-2 py-1 rounded">
+                À vendre
+            </span>
+    {% else %}
+        🏷️   <span class="text-orange-600 font-semibold text-sm bg-orange-100 px-2 py-1 rounded">
+                À louer
+            </span>
+    {% endif %}
+</p>
+<a href="{% url 'properties:property_detail' property.id %}"
+                   class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                    Détails du bien
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-gray-500">Aucun bien trouvé</p>
+        {% endfor %}
+    </div>
+    <!-- PAGINATION -->
+{% if properties.has_other_pages %}
+<div class="flex justify-center mt-10 space-x-2">
+
+    <!-- Bouton "Précédent" -->
+    {% if properties.has_previous %}
+        <a href="?page={{ properties.previous_page_number }}"
+           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+           ← Précédent
+        </a>
+    {% else %}
+        <span class="px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed">
+           ← Précédent
+        </span>
+    {% endif %}
+
+    <!-- Numéros de page -->
+    {% for page_num in properties.paginator.page_range %}
+        {% if page_num == properties.number %}
+            <span class="px-4 py-2 bg-blue-700 text-white rounded-lg">{{ page_num }}</span>
+        {% else %}
+            <a href="?page={{ page_num }}"
+               class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+               {{ page_num }}
+            </a>
+        {% endif %}
+    {% endfor %}
+
+    <!-- Bouton "Suivant" -->
+    {% if properties.has_next %}
+        <a href="?page={{ properties.next_page_number }}"
+           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+           Suivant →
+        </a>
+    {% else %}
+        <span class="px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed">
+           Suivant →
+        </span>
+    {% endif %}
+
+</div>
+{% endif %}
+
+</section>
+
+<!-- Script carrousel des biens -->
+<script>
+function nextImage(button) {
+    const container = button.closest('.relative');
+    const images = container.querySelectorAll('.property-slide');
+    let current = Array.from(images).findIndex(img => !img.classList.contains('opacity-0'));
+    images[current].classList.add('opacity-0');
+    images[(current + 1) % images.length].classList.remove('opacity-0');
+}
+function prevImage(button) {
+    const container = button.closest('.relative');
+    const images = container.querySelectorAll('.property-slide');
+    let current = Array.from(images).findIndex(img => !img.classList.contains('opacity-0'));
+    images[current].classList.add('opacity-0');
+    images[(current - 1 + images.length) % images.length].classList.remove('opacity-0');
+}
+</script>
+
+<!-- 🌟 NOS SERVICES -->
+<section id="services" class="py-20 bg-white">
+  <div class="max-w-7xl mx-auto px-6 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-12">💼 Nos Services</h2>
+    <div class="grid md:grid-cols-3 gap-10">
+      
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-blue-600 text-4xl mb-4">💰</div>
+        <h3 class="font-semibold text-xl mb-2">Estimation de bien</h3>
+        <p class="text-gray-600">Obtenez une estimation rapide et fiable de la valeur de votre bien grâce à notre expertise locale.</p>
+      </div>
+
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-green-600 text-4xl mb-4">🏗️</div>
+        <h3 class="font-semibold text-xl mb-2">Construction & rénovation</h3>
+        <p class="text-gray-600">Nous vous accompagnons dans vos projets de construction, rénovation ou agrandissement de maison.</p>
+      </div>
+
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-yellow-500 text-4xl mb-4">⚖️</div>
+        <h3 class="font-semibold text-xl mb-2">Conseil juridique</h3>
+        <p class="text-gray-600">Profitez de l’assistance de nos conseillers juridiques pour des transactions immobilières en toute sécurité.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- 📊 STATISTIQUES -->
+<section class="py-16 bg-blue-50">
+  <div class="max-w-7xl mx-auto px-6 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-12">📈 Nos chiffres clés</h2>
+    <div class="grid md:grid-cols-4 gap-8">
+      <div>
+        <p class="text-5xl font-bold text-blue-600">350+</p>
+        <p class="text-gray-600">Biens vendus</p>
+      </div>
+      <div>
+        <p class="text-5xl font-bold text-blue-600">220+</p>
+        <p class="text-gray-600">Locations réalisées</p>
+      </div>
+      <div>
+        <p class="text-5xl font-bold text-blue-600">50+</p>
+        <p class="text-gray-600">Agents partenaires</p>
+      </div>
+      <div>
+        <p class="text-5xl font-bold text-blue-600">10+</p>
+        <p class="text-gray-600">Années d’expérience</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 🌆 VILLES POPULAIRES -->
+<section id="villes" class="py-20 bg-white">
+  <div class="max-w-7xl mx-auto px-6 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-12">🏙️ Villes populaires</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="relative overflow-hidden rounded-xl shadow-lg group">
+        <img src="{% static 'img/dakar.jpg' %}" class="w-full h-64 object-cover group-hover:scale-110 transition">
+        <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-2xl font-bold">Dakar</div>
+      </div>
+      <div class="relative overflow-hidden rounded-xl shadow-lg group">
+        <img src="{% static 'img/thies.jpg' %}" class="w-full h-64 object-cover group-hover:scale-110 transition">
+        <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-2xl font-bold">Thiès</div>
+      </div>
+      <div class="relative overflow-hidden rounded-xl shadow-lg group">
+        <img src="{% static 'img/saintlouis.jpg' %}" class="w-full h-64 object-cover group-hover:scale-110 transition">
+        <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-2xl font-bold">Saint-Louis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 📞 APPEL À L’ACTION -->
+<section class="bg-blue-600 py-16 text-center text-white">
+  <h2 class="text-3xl font-bold mb-4">Vous avez un projet immobilier ?</h2>
+  <p class="mb-8 text-lg">Notre équipe est prête à vous accompagner dans chaque étape.</p>
+  <a href="{% url 'properties:contact' %}" class="bg-white text-blue-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100">
+    📩 Contactez-nous dès maintenant
+  </a>
+</section>
+
+<!-- AGENTS -->
+<section id="agents" class="bg-gray-100 mt-20 py-16">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-10">👨‍💼 Nos Agents</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-6">
+        <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+            <img src="{% static 'img/agent1.jpg' %}" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+            <h3 class="font-bold text-lg">Aïcha Ndiaye</h3>
+            <p class="text-gray-500">Spécialiste appartements</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+            <img src="{% static 'img/agent2.jpg' %}" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+            <h3 class="font-bold text-lg">Moussa Diop</h3>
+            <p class="text-gray-500">Conseiller villas</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+            <img src="{% static 'img/agent3.jpg' %}" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+            <h3 class="font-bold text-lg">Fatou Ba</h3>
+            <p class="text-gray-500">Expert terrains</p>
+        </div>
+    </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section id="temoignages" class="max-w-6xl mx-auto px-6 py-16">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-10">💬 Témoignages clients</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="italic text-gray-600">"Grâce à ImmoPlus, j’ai trouvé la maison de mes rêves ! Service rapide et professionnel."</p>
+            <p class="mt-4 font-semibold">— Marième S.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="italic text-gray-600">"Très satisfait, j’ai vendu mon bien en moins d’une semaine !"</p>
+            <p class="mt-4 font-semibold">— Abdoulaye D.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="italic text-gray-600">"Des agents à l’écoute et un site facile à utiliser."</p>
+            <p class="mt-4 font-semibold">— Khady T.</p>
+        </div>
+    </div>
+</section>
+<!-- 🤝 PARTENAIRES -->
+<section class="bg-white py-12">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h2 class="text-2xl font-bold text-gray-800 mb-8">🤝 Nos partenaires de confiance</h2>
+    <div class="flex flex-wrap justify-center items-center gap-10">
+      <img src="{% static 'img/partner1.png' %}" class="h-12 opacity-70 hover:opacity-100 transition">
+      <img src="{% static 'img/partner2.png' %}" class="h-12 opacity-70 hover:opacity-100 transition">
+      <img src="{% static 'img/partner3.png' %}" class="h-12 opacity-70 hover:opacity-100 transition">
+    </div>
+  </div>
+</section>
+
+{% endblock %}

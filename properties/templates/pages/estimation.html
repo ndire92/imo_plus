@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block title %} 📑 Estimation| ImmoPlus{% endblock %}
+{% block content %}
+
+<!-- SECTION TITRE -->
+<section class="text-center py-12 bg-gradient-to-r from-blue-600 to-blue-400 text-white">
+  <h2 class="text-4xl font-bold mb-3">💰 Estimez la valeur de votre bien</h2>
+  <p class="text-lg">Obtenez une estimation rapide et gratuite selon la localisation et la surface.</p>
+</section>
+
+<!-- FORMULAIRE D’ESTIMATION -->
+<section class="max-w-3xl mx-auto bg-white shadow-lg rounded-xl p-8 mt-10">
+  <h3 class="text-2xl font-semibold text-gray-800 mb-6">📝 Informations sur votre bien</h3>
+
+  <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% csrf_token %}
+
+    <div>
+      <label class="block font-semibold mb-1">🏙️ Ville</label>
+      <input type="text" name="city" required placeholder="Ex : Dakar, Thiès, Rufisque"
+             class="border border-gray-300 rounded-lg p-3 w-full focus:ring focus:ring-blue-200">
+    </div>
+
+    <div>
+      <label class="block font-semibold mb-1">🏡 Type d’offre</label>
+      <select name="offer_type" required class="border border-gray-300 rounded-lg p-3 w-full focus:ring focus:ring-blue-200">
+        <option value="sale">Vente</option>
+        <option value="rent">Location</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block font-semibold mb-1">📏 Surface (m²)</label>
+      <input type="number" name="surface" required min="10" placeholder="Ex : 120"
+             class="border border-gray-300 rounded-lg p-3 w-full focus:ring focus:ring-blue-200">
+    </div>
+
+    <div>
+      <label class="block font-semibold mb-1">🛏️ Nombre de pièces</label>
+      <input type="number" name="rooms" min="1" placeholder="Ex : 4"
+             class="border border-gray-300 rounded-lg p-3 w-full focus:ring focus:ring-blue-200">
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="block font-semibold mb-1">📄 Description (optionnelle)</label>
+      <textarea name="description" rows="3" placeholder="Décrivez votre bien (emplacement, état, avantages...)"
+                class="border border-gray-300 rounded-lg p-3 w-full focus:ring focus:ring-blue-200"></textarea>
+    </div>
+
+    <div class="md:col-span-2 flex justify-center mt-4">
+      <button type="submit"
+              class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+        ⚙️ Calculer l’estimation
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- SECTION RÉSULTAT -->
+{% if estimation_result %}
+<section class="max-w-3xl mx-auto mt-10 bg-green-50 border border-green-200 rounded-xl p-8 text-center">
+  <h3 class="text-2xl font-bold text-green-700 mb-3">🎯 Résultat de votre estimation</h3>
+  <p class="text-gray-700 text-lg mb-2">La valeur estimée de votre bien est d’environ :</p>
+  <p class="text-4xl font-bold text-green-600 mb-4">{{ estimation_result|floatformat:0 }} FCFA</p>
+  <p class="text-gray-500 text-sm italic">Cette estimation est indicative. Un expert peut affiner le prix selon la localisation exacte et l’état du bien.</p>
+  <a href="{% url 'properties:property_add' %}" class="mt-6 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+    🏠 Mettre mon bien en vente
+  </a>
+</section>
+{% endif %}
+
+<!-- EXEMPLES -->
+<section class="max-w-5xl mx-auto mt-20 px-6">
+  <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">📊 Exemples d’estimation</h3>
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="bg-white shadow-lg rounded-xl p-5">
+      <h4 class="font-bold text-lg text-blue-600 mb-2">🏠 Villa à Almadies</h4>
+      <p>Surface : 250 m²</p>
+      <p>Type : Vente</p>
+      <p class="font-bold text-green-600 mt-2">≈ 300 000 000 FCFA</p>
+    </div>
+    <div class="bg-white shadow-lg rounded-xl p-5">
+      <h4 class="font-bold text-lg text-blue-600 mb-2">🏢 Appartement à Pikine</h4>
+      <p>Surface : 80 m²</p>
+      <p>Type : Vente</p>
+      <p class="font-bold text-green-600 mt-2">≈ 36 000 000 FCFA</p>
+    </div>
+    <div class="bg-white shadow-lg rounded-xl p-5">
+      <h4 class="font-bold text-lg text-blue-600 mb-2">🏡 Maison à Thiès</h4>
+      <p>Surface : 120 m²</p>
+      <p>Type : Location</p>
+      <p class="font-bold text-green-600 mt-2">≈ 360 000 FCFA / mois</p>
+    </div>
+  </div>
+</section>
+</body>
+{% endblock %}

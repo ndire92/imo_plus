@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block title %} A propos ImmoPlus{% endblock %}
+{% block content %}
+
+
+<!-- SECTION HERO -->
+<section class="relative bg-blue-600 text-white py-20">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h1 class="text-5xl font-bold mb-4">À propos d’ImmoPlus</h1>
+    <p class="text-lg text-blue-100">Votre partenaire immobilier de confiance au Sénégal 🇸🇳</p>
+  </div>
+  <div class="absolute inset-0 bg-blue-700 opacity-20"></div>
+</section>
+
+<!-- SECTION HISTOIRE -->
+<section class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-10 items-center">
+  <div>
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">Notre histoire</h2>
+    <p class="text-gray-600 leading-relaxed mb-4">
+      Fondée en 2020, <strong>ImmoPlus</strong> est née de la volonté de simplifier la recherche et la gestion
+      immobilière au Sénégal. Nous accompagnons particuliers et professionnels dans leurs projets d’achat,
+      de location ou de vente de biens immobiliers, avec une approche basée sur la transparence et la confiance.
+    </p>
+    <p class="text-gray-600 leading-relaxed">
+      Grâce à une équipe d’experts passionnés et une technologie innovante, nous rendons chaque transaction plus fluide,
+      plus rapide et plus sûre. 
+    </p>
+  </div>
+  <div>
+    <img src="{% static 'img/about_team.jpg' %}" alt="Équipe ImmoPlus" class="rounded-2xl shadow-lg">
+  </div>
+</section>
+
+<!-- SECTION MISSION -->
+<section class="bg-white py-16">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h2 class="text-3xl font-bold mb-10 text-gray-800">Notre mission & nos valeurs</h2>
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-4xl mb-4">🎯</div>
+        <h3 class="font-bold text-lg mb-2">Transparence</h3>
+        <p class="text-gray-600">Chaque bien est vérifié avec soin pour garantir des transactions claires et honnêtes.</p>
+      </div>
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-4xl mb-4">🤝</div>
+        <h3 class="font-bold text-lg mb-2">Confiance</h3>
+        <p class="text-gray-600">Nous plaçons la satisfaction de nos clients au cœur de notre démarche.</p>
+      </div>
+      <div class="bg-gray-50 p-8 rounded-xl shadow hover:shadow-lg transition">
+        <div class="text-4xl mb-4">💡</div>
+        <h3 class="font-bold text-lg mb-2">Innovation</h3>
+        <p class="text-gray-600">Nous intégrons les dernières technologies pour faciliter la recherche immobilière.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION ÉQUIPE -->
+<section class="bg-gray-100 py-16">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-10">Notre équipe</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <img src="{% static 'img/agent1.jpg' %}" alt="Aïcha Ndiaye" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+        <h3 class="font-bold text-lg">Aïcha Ndiaye</h3>
+        <p class="text-gray-500">Fondatrice & CEO</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <img src="{% static 'img/agent2.jpg' %}" alt="Moussa Diop" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+        <h3 class="font-bold text-lg">Moussa Diop</h3>
+        <p class="text-gray-500">Directeur commercial</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <img src="{% static 'img/agent3.jpg' %}" alt="Fatou Ba" class="w-32 h-32 mx-auto rounded-full mb-4 object-cover">
+        <h3 class="font-bold text-lg">Fatou Ba</h3>
+        <p class="text-gray-500">Responsable juridique</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION CONTACT -->
+<section class="py-16 bg-blue-50 text-center">
+  <h2 class="text-3xl font-bold text-gray-800 mb-4">Envie de travailler avec nous ?</h2>
+  <p class="text-gray-600 mb-8">Contactez notre équipe pour plus d’informations ou une collaboration.</p>
+  <a href="{% url 'properties:contact' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+    📞 Nous contacter
+  </a>
+</section>
+
+</body>
+{% endblock %}

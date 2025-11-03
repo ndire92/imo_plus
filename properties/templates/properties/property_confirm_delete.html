@@ -1,0 +1,7 @@
+<h2>Supprimer le bien : {{ property.title }}</h2>
+<p>Voulez-vous vraiment supprimer ce bien ?</p>
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'properties:property_list' %}">Annuler</a>
+</form>

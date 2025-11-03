@@ -1,0 +1,197 @@
+
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+{% block title %} ImmoPlus{% endblock %}
+{% block content %}
+
+
+    <main class="max-w-5xl mx-auto p-6">
+        <!-- Galerie d'images défilante -->
+        <div class="relative rounded-xl overflow-hidden shadow-lg mb-6">
+            {% if images %}
+             <div class="relative w-full h-96 overflow-hidden" id="carousel">
+    {% for img in images %}
+        <img src="{{ img.image.url }}"
+             alt="{{ property.title }}"
+             class="carousel-image absolute top-0 left-0 w-full h-96 object-cover transition-opacity duration-700 {% if forloop.first %}opacity-100{% else %}opacity-0{% endif %}">
+    {% endfor %}
+</div>
+
+                <!-- Flèches -->
+                <button id="prevBtn"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white text-gray-800 rounded-full p-2 shadow">
+                    ◀
+                </button>
+                <button id="nextBtn"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/70 hover:bg-white text-gray-800 rounded-full p-2 shadow">
+                    ▶
+                </button>
+
+                <!-- Miniatures -->
+                <div class="flex justify-center gap-2 mt-4">
+                    {% for img in images %}
+                        <img src="{{ img.image.url }}"
+                             class="thumbnail w-20 h-16 object-cover rounded-md cursor-pointer border-2 border-transparent hover:border-blue-500 {% if forloop.first %}border-blue-500{% endif %}"
+                             data-index="{{ forloop.counter0 }}">
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="w-full h-96 bg-gray-200 flex items-center justify-center text-gray-500">
+                    Pas d’image disponible
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Détails du bien -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-3xl font-bold text-blue-700 mb-2">{{ property.title }}</h2>
+            <p class="text-lg text-gray-600 mb-4">{{ property.city }} — {{ property.get_property_type_display }}</p>
+
+            <p class="text-2xl font-semibold text-gray-800 mb-4">
+                {{ property.price|intcomma }} FCFA
+            </p>
+
+            <div class="flex gap-6 text-gray-700 text-lg mb-4">
+                <span>🛏️ {{ property.bedrooms }} Ch.</span>
+                <span>🛁 {{ property.bathrooms }} Sdb</span>
+                <span>📐 {{ property.area }} m²</span>
+            </div>
+                        <p class="text-sm text-gray-600 mt-1">
+    {% if property.offer_type == 'sale' %}
+        🏷️ <span class="text-green-600 font-semibold text-sm bg-green-100 px-2 py-1 rounded">
+                À vendre
+            </span>
+    {% else %}
+        🏷️   <span class="text-orange-600 font-semibold text-sm bg-orange-100 px-2 py-1 rounded">
+                À louer
+            </span>
+    {% endif %}
+</p>
+            <!-- Localisation -->
+<div class="bg-white rounded-xl shadow-md p-6 mt-6">
+    <h3 class="text-xl font-semibold mb-4">📍 Localisation</h3>
+    <p class="text-gray-600 mb-4">{{ property.address }}, {{ property.city }}</p>
+
+    <div id="map" class="w-full h-96 rounded-lg"></div>
+</div>
+
+            <p class="text-gray-700 leading-relaxed mb-6">
+                {{ property.description|linebreaks }}
+            </p>
+
+            {% if property.owner == user %}
+                <div class="flex gap-3 mb-6">
+                    <a href="{% url 'properties:property_edit' property.id %}" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition">Modifier</a>
+                    <a href="{% url 'properties:property_delete' property.id %}" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">Supprimer</a>
+                </div>
+            {% endif %}
+
+            <!-- Contacter l’agent -->
+            <div class="border-t pt-6 mt-6">
+                <h3 class="text-xl font-semibold mb-4">👤 Contacter l’agent</h3>
+                <p class="text-gray-600 mb-6">Publié par <strong>{{ property.owner.username }}</strong></p>
+
+                <form action="{% url 'properties:contact_agent' property.id %}" method="POST" class="bg-gray-50 p-4 rounded-lg shadow-inner">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" name="name" placeholder="Votre nom" required
+                               class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <input type="email" name="email" placeholder="Votre email" required
+                               class="border p-2 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <textarea name="message" placeholder="Votre message..." rows="4" required
+                              class="border p-2 rounded-lg w-full mt-4 focus:ring-2 focus:ring-blue-500"></textarea>
+                    <button type="submit"
+                            class="mt-4 bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-blue-700 transition">
+                        ✉️ Envoyer le message
+                    </button>
+                </form>
+
+                {% if messages %}
+                    <div class="mt-4 text-green-600 font-semibold">
+                        {% for message in messages %}
+                            {{ message }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="{% url 'properties:property_list' %}" class="text-blue-600 hover:underline">← Retour à la liste des biens</a>
+        </div>
+    </main>
+
+<script>
+    const lat = {{ property.latitude|default:0 }};
+    const lon = {{ property.longitude|default:0 }};
+    const mapContainer = document.getElementById('map');
+
+    if (lat && lon) {
+        const map = L.map('map').setView([lat, lon], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        L.marker([lat, lon]).addTo(map)
+            .bindPopup("{{ property.title }}")
+            .openPopup();
+    } else {
+        mapContainer.innerHTML = "<p class='text-gray-500 text-center mt-20'>Localisation non disponible</p>";
+    }
+</script>
+    <!-- JS du carrousel -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const carouselImages = document.querySelectorAll('.carousel-image');
+    const thumbnails = document.querySelectorAll('.thumbnail');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let currentIndex = 0;
+
+    function showImage(index) {
+        carouselImages.forEach((img, i) => {
+            img.classList.toggle('opacity-100', i === index);
+            img.classList.toggle('opacity-0', i !== index);
+            img.style.zIndex = i === index ? 10 : 0;
+        });
+
+        thumbnails.forEach((thumb, i) => {
+            thumb.classList.toggle('border-blue-500', i === index);
+            thumb.classList.toggle('border-transparent', i !== index);
+        });
+    }
+
+    // Flèches
+    nextBtn?.addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % carouselImages.length;
+        showImage(currentIndex);
+    });
+
+    prevBtn?.addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + carouselImages.length) % carouselImages.length;
+        showImage(currentIndex);
+    });
+
+    // Miniatures interactives
+    thumbnails.forEach((thumb, i) => {
+        thumb.addEventListener('click', () => {
+            currentIndex = i;
+            showImage(currentIndex);
+        });
+    });
+
+    // Défilement automatique
+    setInterval(() => {
+        currentIndex = (currentIndex + 1) % carouselImages.length;
+        showImage(currentIndex);
+    }, 5000);
+
+    showImage(currentIndex);
+});
+</script>
+
+
+</body>
+
+{% endblock %}

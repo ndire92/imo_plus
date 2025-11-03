@@ -1,0 +1,95 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block title %} 📑 Conseils Juridiques | ImmoPlus{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="relative bg-[url('{% static 'img/legal-bg.jpg' %}')] bg-cover bg-center h-[400px] flex items-center justify-center text-white">
+    <div class="bg-black/50 absolute inset-0"></div>
+    <div class="relative text-center max-w-2xl">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">📑 Conseils juridiques immobiliers</h1>
+        <p class="text-lg md:text-xl text-gray-200">Sécurisez vos transactions avec l’accompagnement de nos experts juridiques.</p>
+    </div>
+</section>
+
+<!-- INTRO -->
+<section class="max-w-6xl mx-auto px-6 py-16 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6">⚖️ Votre tranquillité d’esprit, notre priorité</h2>
+    <p class="text-gray-600 max-w-3xl mx-auto">
+        Chez <strong>ImmoPlus</strong>, nous vous offrons un accompagnement juridique complet pour vos projets immobiliers : achat, vente, location, succession, ou litiges. 
+        Nos experts vous aident à comprendre et à sécuriser chaque étape.
+    </p>
+</section>
+
+<!-- TYPES DE SERVICES -->
+<section class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8 mb-20">
+    <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition text-center">
+        <div class="text-5xl mb-4">📜</div>
+        <h3 class="text-xl font-bold mb-2 text-blue-700">Vente & Achat de biens</h3>
+        <p class="text-gray-600">Rédaction et vérification des contrats, conformité légale et accompagnement notarial.</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition text-center">
+        <div class="text-5xl mb-4">🏠</div>
+        <h3 class="text-xl font-bold mb-2 text-blue-700">Location & baux</h3>
+        <p class="text-gray-600">Création de contrats de location solides, gestion des litiges locatifs, et conseils pour propriétaires et locataires.</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition text-center">
+        <div class="text-5xl mb-4">⚖️</div>
+        <h3 class="text-xl font-bold mb-2 text-blue-700">Successions & partages</h3>
+        <p class="text-gray-600">Assistance juridique pour héritages, titres fonciers et régularisation de propriété.</p>
+    </div>
+</section>
+
+<!-- CONSEILS PRATIQUES -->
+<section class="bg-gray-100 py-16">
+    <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold text-center mb-10">💡 Conseils pratiques pour vos démarches</h2>
+        <div class="grid md:grid-cols-2 gap-10">
+            <div class="bg-white rounded-xl p-6 shadow-lg">
+                <h3 class="font-bold text-blue-700 mb-2">🧾 Avant d’acheter un bien</h3>
+                <ul class="list-disc pl-6 text-gray-600 space-y-2">
+                    <li>Vérifiez le titre foncier et la conformité du bien.</li>
+                    <li>Assurez-vous qu’il n’existe aucun contentieux.</li>
+                    <li>Faites signer un compromis avec clause suspensive.</li>
+                </ul>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg">
+                <h3 class="font-bold text-blue-700 mb-2">🧍‍♂️ Pour les propriétaires</h3>
+                <ul class="list-disc pl-6 text-gray-600 space-y-2">
+                    <li>Faites rédiger un contrat de bail clair et signé par toutes les parties.</li>
+                    <li>Déclarez vos revenus locatifs pour éviter les litiges fiscaux.</li>
+                    <li>Gardez une copie numérique de tous vos documents.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FORMULAIRE DE CONSULTATION -->
+<section class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl p-8 mt-20 mb-20">
+    <h2 class="text-2xl font-bold text-center mb-6 text-blue-700">📅 Prendre un rendez-vous juridique</h2>
+    <form action="#" method="POST" class="grid md:grid-cols-2 gap-6">
+        {% csrf_token %}
+        <input type="text" name="nom" placeholder="Votre nom complet" class="border rounded-lg p-3 w-full" required>
+        <input type="email" name="email" placeholder="Votre email" class="border rounded-lg p-3 w-full" required>
+        <input type="text" name="telephone" placeholder="Téléphone" class="border rounded-lg p-3 w-full">
+        <select name="type_service" class="border rounded-lg p-3 w-full">
+            <option value="">Type de consultation</option>
+            <option value="achat">Achat / Vente</option>
+            <option value="location">Location / Bail</option>
+            <option value="succession">Succession / Héritage</option>
+            <option value="autre">Autre</option>
+        </select>
+        <textarea name="message" rows="4" placeholder="Décrivez votre situation..." class="border rounded-lg p-3 w-full md:col-span-2"></textarea>
+        <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition md:col-span-2">
+            ✉️ Envoyer ma demande
+        </button>
+    </form>
+</section>
+
+
+</body>
+{% endblock %}

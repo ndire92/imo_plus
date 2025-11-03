@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ImmoPlus - Trouvez votre bien idéal{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+<!-- ✅ NAVBAR GLOBALE -->
+<header class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+
+    <!-- LOGO -->
+    <a href="{% url 'properties:property_list' %}" class="flex items-center gap-2">
+      <img src="{% static 'img/logo.png' %}" alt="ImmoPlus" class="w-10 h-10">
+      <span class="text-2xl font-bold text-blue-600">ImmoPlus</span>
+    </a>
+
+    <!-- MENU DESKTOP -->
+    <nav class="hidden md:flex items-center gap-6 text-gray-700 font-medium">
+      <a href="{% url 'properties:property_list' %}" class="hover:text-blue-600 flex items-center gap-1">🏠 Accueil</a>
+      <a href="{% url 'properties:about' %}" class="hover:text-blue-600 flex items-center gap-1">🏡 À propos</a>
+
+      <!-- Sous-menu Services -->
+      <div class="relative group">
+        <button class="hover:text-blue-600 flex items-center gap-1">
+          🧭 Services
+          <svg class="w-4 h-4 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="absolute hidden group-hover:block bg-white shadow-lg rounded-lg mt-2 p-3 w-56 border">
+          <a href="{% url 'properties:estimation' %}" class="block px-3 py-2 hover:bg-gray-100 rounded">💰 Estimation de bien</a>
+          <a href="{% url 'properties:construction' %}" class="block px-3 py-2 hover:bg-gray-100 rounded">🏗️ Construction & rénovation</a>
+          <a href="{% url 'properties:conseils_juridiques' %}" class="block px-3 py-2 hover:bg-gray-100 rounded">⚖️ Conseils juridiques</a>
+        </div>
+      </div>
+
+      <a href="{% url 'properties:contact' %}" class="hover:text-blue-600 flex items-center gap-1">📞 Contact</a>
+    </nav>
+
+    <!-- PROFIL UTILISATEUR (DESKTOP) -->
+    <div class="hidden md:flex items-center gap-3">
+      {% if user.is_authenticated %}
+        <div class="relative group">
+          <button class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-lg hover:bg-gray-200 transition">
+            <span class="text-gray-700 font-semibold">{{ user.username }}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="absolute right-0 hidden group-hover:block bg-white border shadow-lg rounded-lg mt-2 w-48">
+            <a href="{% url 'accounts:dashboard' %}" class="block px-4 py-2 hover:bg-gray-100">📊 Tableau de bord</a>
+            <a href="" class="block px-4 py-2 hover:bg-gray-100">⚙️ Mon profil</a>
+            {% if user.is_superuser %}
+              <a href="/admin/" class="block px-4 py-2 hover:bg-gray-100 text-blue-700">🛠️ Admin</a>
+            {% endif %}
+            <hr class="my-1">
+            <a href="{% url 'accounts:logout' %}" class="block px-4 py-2 text-red-600 hover:bg-red-50">🚪 Déconnexion</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Connexion</a>
+        <a href="{% url 'accounts:register' %}" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white">Inscription</a>
+      {% endif %}
+    </div>
+
+    <!-- 🔹 MENU BURGER (MOBILE) -->
+    <button id="menu-btn" class="md:hidden text-2xl focus:outline-none">
+      ☰
+    </button>
+  </div>
+
+  <!-- 🔹 MENU MOBILE -->
+  <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200 shadow-lg">
+    <nav class="flex flex-col p-4 text-gray-700 font-medium">
+      <a href="{% url 'properties:property_list' %}" class="py-2 hover:text-blue-600">🏠 Accueil</a>
+      <a href="{% url 'properties:about' %}" class="py-2 hover:text-blue-600">🏡 À propos</a>
+
+      <!-- Sous-menu Services (version mobile) -->
+      <details class="py-2">
+        <summary class="cursor-pointer hover:text-blue-600">🧭 Services</summary>
+        <div class="pl-4 mt-2 flex flex-col space-y-1">
+          <a href="{% url 'properties:estimation' %}" class="block hover:text-blue-600">💰 Estimation</a>
+          <a href="{% url 'properties:construction' %}" class="block hover:text-blue-600">🏗️ Construction</a>
+          <a href="{% url 'properties:conseils_juridiques' %}" class="block hover:text-blue-600">⚖️ Conseils juridiques</a>
+        </div>
+      </details>
+
+      <a href="{% url 'properties:contact' %}" class="py-2 hover:text-blue-600">📞 Contact</a>
+
+      {% if user.is_authenticated %}
+        <hr class="my-2">
+        <a href="{% url 'accounts:dashboard' %}" class="py-2 hover:text-blue-600">📊 Tableau de bord</a>
+        {% if user.is_superuser %}
+          <a href="/admin/" class="py-2 text-blue-700">🛠️ Admin</a>
+        {% endif %}
+        <a href="{% url 'accounts:logout' %}" class="py-2 text-red-600 hover:text-red-700">🚪 Déconnexion</a>
+      {% else %}
+        <hr class="my-2">
+        <a href="{% url 'accounts:login' %}" class="py-2 hover:text-blue-600">Connexion</a>
+        <a href="{% url 'accounts:register' %}" class="py-2 hover:text-blue-600">Inscription</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<!-- ✅ CONTENU DES PAGES -->
+<main class="max-w-7xl mx-auto px-6 py-8">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ✅ FOOTER GLOBAL -->
+<footer id="contact" class="bg-gray-900 text-gray-300 py-10 mt-20">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 px-6">
+    <div>
+      <h3 class="text-lg font-bold text-white mb-3">ImmoPlus</h3>
+      <p>Votre partenaire immobilier au Sénégal. Achetez, louez ou vendez en toute sérénité.</p>
+    </div>
+    <div>
+      <h3 class="text-lg font-bold text-white mb-3">Liens rapides</h3>
+      <ul>
+        <li><a href="{% url 'properties:property_list' %}" class="hover:text-white">Accueil</a></li>
+        <li><a href="#biens" class="hover:text-white">Biens</a></li>
+        <li><a href="#agents" class="hover:text-white">Agents</a></li>
+        <li><a href="#contact" class="hover:text-white">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-lg font-bold text-white mb-3">Contact</h3>
+      <p>📍 Dakar, Sénégal</p>
+      <p>📞 +221 77 000 00 00</p>
+      <p>✉️ contact@immoplus.sn</p>
+    </div>
+  </div>
+  <p class="text-center mt-8 text-gray-500 text-sm">© 2025 ImmoPlus. Tous droits réservés.</p>
+</footer>
+
+<!-- ✅ Script du menu mobile -->
+<script>
+document.getElementById('menu-btn').addEventListener('click', () => {
+  const menu = document.getElementById('mobile-menu');
+  menu.classList.toggle('hidden');
+});
+</script>
+
+</body>
+</html>

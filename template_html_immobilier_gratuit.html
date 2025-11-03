@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ImmoSimple - Template gratuit</title>
+  <meta name="description" content="Template HTML gratuit pour site immobilier - responsive, moderne et facile à personnaliser." />
+  <style>
+    :root{
+      --primary:#0f766e;
+      --accent:#06b6d4;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --bg:#f8fafc;
+      --radius:12px;
+      --shadow: 0 6px 20px rgba(2,6,23,0.08);
+      --max-width:1200px;
+      --gap:18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a;-webkit-font-smoothing:antialiased}
+    .container{max-width:var(--max-width);margin:0 auto;padding:28px}
+
+    /* Header */
+    header{background:linear-gradient(90deg,var(--primary),var(--accent));color:white;padding:20px 0;border-radius:16px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:20px}
+    .brand .logo{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
+    nav a{color:rgba(255,255,255,0.92);text-decoration:none;margin-left:14px}
+    .cta{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:10px}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:22px}
+    .hero h1{font-size:34px;margin:0 0 12px}
+    .hero p{margin:0;color:rgba(255,255,255,0.92);opacity:0.95}
+    .search-card{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)}
+    .search-row{display:flex;gap:8px;margin-top:12px}
+    .input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef2}
+    .btn{background:var(--primary);color:white;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+
+    /* Filters */
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+    .chip{background:white;padding:8px 12px;border-radius:999px;border:1px solid #eef3f7;cursor:pointer}
+
+    /* Listings grid */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card img{width:100%;height:180px;object-fit:cover}
+    .card-body{padding:12px;flex:1;display:flex;flex-direction:column}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .price{font-weight:700;color:var(--primary)}
+    .desc{color:var(--muted);font-size:14px;flex:1}
+    .badges{display:flex;gap:8px;margin-top:10px}
+    .badge{background:#f1f5f9;padding:6px 8px;border-radius:8px;font-size:13px}
+
+    /* Sidebar */
+    .sidebar{background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow)}
+    .agent{display:flex;gap:12px;align-items:center}
+    .avatar{width:56px;height:56px;border-radius:999px;background:#e6eef2}
+
+    /* Footer */
+    footer{margin-top:28px;padding:20px 0;color:var(--muted);text-align:center}
+
+    /* Responsive */
+    @media(max-width:1000px){.hero{grid-template-columns:1fr 320px}
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:720px){.hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:1fr}
+      nav a{display:none}
+    }
+
+    /* Small utilities */
+    .muted{color:var(--muted)}
+    .center{text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">🏠</div>
+        <div>
+          ImmoSimple
+          <div style="font-size:12px;opacity:0.9">Templates gratuits • Responsive</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#">Acheter</a>
+        <a href="#">Louer</a>
+        <a href="#">Agents</a>
+        <a href="#">Contact</a>
+        <span class="cta">Publier une annonce</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Trouvez la maison de vos rêves</h1>
+        <p>Parcourez des centaines d'annonces vérifiées — appartements, maisons et locaux commerciaux.</p>
+
+        <div class="filters">
+          <div class="chip">Prix < 200 000€</div>
+          <div class="chip">2+ chambres</div>
+          <div class="chip">Proche métro</div>
+          <div class="chip">Nouveautés</div>
+        </div>
+
+        <div class="grid" id="listings">
+          <!-- Card 1 -->
+          <article class="card" data-type="achat" data-price="180000" data-bed="3">
+            <img src="https://picsum.photos/seed/p1/800/450" alt="Maison 1">
+            <div class="card-body">
+              <div class="meta"><div><strong>Appartement lumineux</strong><div class="muted">Paris 11ᵉ — 95 m²</div></div><div class="price">€180 000</div></div>
+              <div class="desc">Bel appartement rénové, proche transports et commerces. Parfait pour une famille.</div>
+              <div class="badges"><div class="badge">3 chambres</div><div class="badge">1 salle de bain</div><div class="badge">Balcon</div></div>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="card" data-type="location" data-price="1200" data-bed="1">
+            <img src="https://picsum.photos/seed/p2/800/450" alt="Studio">
+            <div class="card-body">
+              <div class="meta"><div><strong>Studio central</strong><div class="muted">Lyon — 32 m²</div></div><div class="price">€1 200 / mois</div></div>
+              <div class="desc">Studio moderne idéal étudiant, lumineux et calme.</div>
+              <div class="badges"><div class="badge">1 chambre</div><div class="badge">Meublé</div></div>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="card" data-type="achat" data-price="420000" data-bed="4">
+            <img src="https://picsum.photos/seed/p3/800/450" alt="Villa">
+            <div class="card-body">
+              <div class="meta"><div><strong>Villa contemporaine</strong><div class="muted">Bordeaux — 220 m²</div></div><div class="price">€420 000</div></div>
+              <div class="desc">Grande villa avec jardin et piscine, quartier résidentiel prisé.</div>
+              <div class="badges"><div class="badge">4 chambres</div><div class="badge">Piscine</div></div>
+            </div>
+          </article>
+
+          <!-- More cards can be duplicated here -->
+        </div>
+
+      </div>
+
+      <aside>
+        <div class="search-card">
+          <h3>Recherche rapide</h3>
+          <div style="font-size:13px;color:var(--muted)">Saisissez un lieu, un type ou un budget</div>
+          <div class="search-row">
+            <input id="q" class="input" placeholder="Ville, quartier, code postal" />
+            <button class="btn" onclick="handleSearch()">Rechercher</button>
+          </div>
+          <hr style="margin:12px 0;border:none;border-top:1px solid #eef3f7">
+          <div style="font-size:14px;margin-bottom:8px">Contactez un agent</div>
+          <div class="agent">
+            <div class="avatar"></div>
+            <div>
+              <div style="font-weight:600">Aminata Bojan</div>
+              <div style="font-size:13px;color:var(--muted)">+221 77 000 00 00</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <div class="sidebar">
+          <h4>Annonce en vedette</h4>
+          <img src="https://picsum.photos/seed/feat/600/300" alt="Vedette" style="width:100%;border-radius:8px;margin-top:8px">
+          <div style="margin-top:8px">Maison de charme — 160 m² — €240 000</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Contact / Newsletter -->
+    <section style="margin-top:28px;display:flex;gap:18px;flex-wrap:wrap">
+      <div style="flex:1;background:linear-gradient(90deg,#fff,#f8fafc);padding:18px;border-radius:12px;box-shadow:var(--shadow)">
+        <h3>Vous avez une question ?</h3>
+        <p class="muted">Envoyez-nous un message et notre équipe vous répondra sous 24h.</p>
+        <form onsubmit="event.preventDefault();alert('Message envoyé !');">
+          <input class="input" placeholder="Votre nom" required style="margin-top:8px" />
+          <input class="input" placeholder="Email" required style="margin-top:8px" />
+          <textarea class="input" placeholder="Message" required style="margin-top:8px;height:120px"></textarea>
+          <div style="margin-top:8px"><button class="btn" type="submit">Envoyer</button></div>
+        </form>
+      </div>
+
+      <div style="width:320px;min-width:260px;background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)">
+        <h4 class="center">Newsletter</h4>
+        <div class="muted center" style="font-size:13px">Recevez les nouvelles annonces chaque semaine.</div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <input class="input" placeholder="Votre email" />
+          <button class="btn">S'abonner</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © 2025 ImmoSimple — Template gratuit • Fait pour prototype et petits projets
+    </footer>
+  </main>
+
+  <script>
+    // Petit script de recherche / filtres (très basique, côté client)
+    function handleSearch(){
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      const cards = Array.from(document.querySelectorAll('#listings .card'));
+      cards.forEach(c=>{
+        const text = c.innerText.toLowerCase();
+        if(!q || text.includes(q)) c.style.display='flex'; else c.style.display='none';
+      })
+    }
+
+    // Exemple : filtrer par chips (démonstration)
+    document.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click',()=>{
+        const text = chip.innerText.toLowerCase();
+        // stratégie simple : montre tout si 'nouvelles' ou filtre "2+" ou 'prix'
+        if(text.includes('prix')){
+          document.querySelectorAll('#listings .card').forEach(c=> c.style.display = (parseInt(c.dataset.price) <= 200000) ? 'flex' : 'none');
+        } else if(text.includes('2+')){
+          document.querySelectorAll('#listings .card').forEach(c=> c.style.display = (parseInt(c.dataset.bed) >= 2) ? 'flex' : 'none');
+        } else if(text.includes('nouveaut')){
+          // pas d'info de date ici — juste un effet
+          alert('Filtre nouveautés : pas d\'annonces récentes dans ce prototype.');
+        } else {
+          // reset
+          document.querySelectorAll('#listings .card').forEach(c=> c.style.display='flex');
+        }
+      })
+    })
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate Agency</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .hero {
+      background: url('https://source.unsplash.com/1600x600/?house') center/cover no-repeat;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .properties {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      padding: 2rem;
+    }
+    .property {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .property img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .property-details {
+      padding: 1rem;
+    }
+    .contact {
+      background: #ecf0f1;
+      padding: 2rem;
+    }
+    .contact form {
+      max-width: 600px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .contact input, .contact textarea {
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .contact button {
+      padding: 0.75rem;
+      background: #2c3e50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    footer {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Welcome to Dream Homes</h1>
+  </header>
+
+  <section class="hero">
+    Find Your Perfect Home
+  </section>
+
+  <section class="properties">
+    <div class="property">
+      <img src="https://source.unsplash.com/400x300/?villa" alt="Villa">
+      <div class="property-details">
+        <h3>Luxury Villa</h3>
+        <p>4 beds · 3 baths · Pool · $450,000</p>
+      </div>
+    </div>
+    <div class="property">
+      <img src="https://source.unsplash.com/400x300/?apartment" alt="Apartment">
+      <div class="property-details">
+        <h3>Modern Apartment</h3>
+        <p>2 beds · 2 baths · City View · $250,000</p>
+      </div>
+    </div>
+    <div class="property">
+      <img src="https://source.unsplash.com/400x300/?house" alt="House">
+      <div class="property-details">
+        <h3>Family House</h3>
+        <p>3 beds · 2 baths · Garden · $320,000</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <h2>Contact Us</h2>
+    <form>
+      <input type="text" placeholder="Your Name" required />
+      <input type="email" placeholder="Your Email" required />
+      <textarea rows="5" placeholder="Your Message"></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+  </section>
+
+  <footer>
+    &copy; 2025 Dream Homes. All rights reserved.
+  </footer>
+</body>
+</html>
